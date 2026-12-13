@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SankatSetu AI (संकटसेतु) — Multimodal Crisis Triage & Action Bridge</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Verification & Safety Banner -->
+  <div class="safety-ribbon">
+    <span><strong>LIFE-THREATENING EMERGENCY?</strong> Dial <strong>112</strong> (National Emergency) or <strong>108</strong> (Ambulance) immediately.</span>
+    <span class="ribbon-badge">AI outputs clearly separate Confirmed Facts from Unverified Inferences</span>
+  </div>
+
+  <!-- App Header -->
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+            <path d="M2 17l10 5 10-5"/>
+            <path d="M2 12l10 5 10-5"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <h1>SankatSetu <span class="accent">AI</span></h1>
+            <span class="hindi-sub">संकटसेतु</span>
+          </div>
+          <p class="brand-tagline">Multimodal Emergency Triage, Action Planner &amp; Verified Resource Bridge</p>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="lang-toggle" role="group" aria-label="Output language">
+          <button type="button" class="lang-btn active" data-lang="both">EN + हिंदी</button>
+          <button type="button" class="lang-btn" data-lang="en">English</button>
+          <button type="button" class="lang-btn" data-lang="hi">हिंदी</button>
+        </div>
+
+        <div class="api-key-box">
+          <div class="api-status" id="apiStatusIndicator" title="API Mode Status">
+            <span class="status-dot demo" id="statusDot"></span>
+            <span id="statusText">Demo Mode</span>
+          </div>
+          <input
+            type="password"
+            id="geminiApiKey"
+            placeholder="Paste Gemini API Key (AIza...)"
+            aria-label="Gemini API Key"
+            autocomplete="off"
+          />
+          <button type="button" id="toggleKeyVisibility" class="icon-btn" title="Show/Hide Key" aria-label="Show or hide API key">👁️</button>
+          <button type="button" id="saveKeyBtn" class="btn-secondary btn-sm">Save</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-layout">
+    <!-- Left Column: Smart Multimodal Input -->
+    <section class="panel input-panel" aria-labelledby="inputHeading">
+      <div class="panel-header">
+        <div>
+          <span class="step-pill">STEP 1 · SMART MULTIMODAL INPUT</span>
+          <h2 id="inputHeading">Report Unstructured Situation</h2>
+        </div>
+        <button type="button" id="clearAllBtn" class="btn-ghost btn-sm">Reset</button>
+      </div>
+
+      <!-- Preset Scenarios -->
+      <div class="presets-section">
+        <label class="section-label">Quick Test Scenarios (1-Click Load):</label>
+        <div class="preset-chips">
+          <button type="button" class="preset-chip active" data-preset="flood">
+            🌊 Flooded Street &amp; School Kids
+          </button>
+          <button type="button" class="preset-chip" data-preset="accident">
+            🚑 Highway Crash (Hindi/Hinglish)
+          </button>
+          <button type="button" class="preset-chip" data-preset="medical">
+            💊 Elderly Medical &amp; Oxygen SOS
+          </button>
+          <button type="button" class="preset-chip" data-preset="missing">
+            🔍 Missing Child &amp; Food Need
+          </button>
+        </div>
+      </div>
+
+      <!-- Location Context -->
+      <div class="form-group">
+        <label for="locationInput" class="section-label">
+          Area / Landmark / District <span class="muted">(Optional — improves local routing)</span>
+        </label>
+        <div class="location-row">
+          <input
+            type="text"
+            id="locationInput"
+            placeholder="e.g., Sector 62 Noida, Near Govt. Primary School"
+            value="Near Riverside Primary School, Sector 18"
+          />
+          <button type="button" id="detectGpsBtn" class="btn-secondary btn-sm" title="Use Browser GPS">
+            📍 GPS
+          </button>
+        </div>
+      </div>
+
+      <!-- Unstructured Text / WhatsApp Forward -->
+      <div class="form-group">
+        <div class="label-row">
+          <label for="incidentText" class="section-label">Messy Text, WhatsApp Forward, or Notes (English / हिंदी)</label>
+          <span class="char-hint" id="detectedLangHint">Auto-detects EN / हिंदी</span>
+        </div>
+        <textarea
+          id="incidentText"
+          rows="4"
+          placeholder="Paste raw messages, voice notes transcript, or describe what is happening in English or Hindi..."
+        >Children are stuck near the school, roads are blocked and water levels are rising.</textarea>
+      </div>
+
+      <!-- Multimodal Attachments Grid: Photo + Voice -->
+      <div class="media-grid">
+        <!-- Photo / Screenshot Upload -->
+        <div class="media-card">
+          <div class="media-card-header">
+            <span class="section-label">📷 Photo / Screenshot</span>
+            <button type="button" id="removeImageBtn" class="btn-link hidden">Remove</button>
+          </div>
+          <label for="imageInput" class="drop-zone" id="imageDropZone">
+            <input type="file" id="imageInput" accept="image/*" hidden />
+            <div id="imagePlaceholder" class="drop-placeholder">
+              <span class="drop-icon">🖼️</span>
+              <span>Drop photo or click to upload</span>
+              <small>JPG, PNG, WEBP screenshot</small>
+            </div>
+            <img id="imagePreview" class="image-preview hidden" alt="Uploaded crisis evidence preview" />
+          </label>
+        </div>
+
+        <!-- Voice Recording / Audio Upload -->
+        <div class="media-card">
+          <div class="media-card-header">
+            <span class="section-label">🎙️ Voice Message (EN / हिंदी)</span>
+            <button type="button" id="removeAudioBtn" class="btn-link hidden">Clear</button>
+          </div>
+          <div class="voice-box">
+            <div class="voice-controls">
+              <button type="button" id="recordBtn" class="btn-record">
+                <span class="rec-dot"></span>
+                <span id="recordBtnLabel">Record Voice SOS</span>
+              </button>
+              <label for="audioFileInput" class="btn-secondary btn-sm file-audio-label" title="Upload audio file">
+                📁 Audio
+                <input type="file" id="audioFileInput" accept="audio/*" hidden />
+              </label>
+            </div>
+            <div id="recordingTimer" class="recording-timer hidden">Recording: 00:00</div>
+            <audio id="audioPreview" controls class="audio-player hidden"></audio>
+            <p id="voiceStatusText" class="voice-hint">
+              Record live mic audio (sent directly to Gemini multimodal) or upload a voice note.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Primary Analyze Action -->
+      <button type="button" id="analyzeBtn" class="btn-primary btn-analyze">
+        <span class="btn-sparkle">✦</span>
+        <span id="analyzeBtnText">Analyze Situation with Gemini AI</span>
+      </button>
+
+      <div id="errorBanner" class="error-banner hidden" role="alert"></div>
+    </section>
+
+    <!-- Right Column: Structured Triage, Action Plan, Verified Resources & Report -->
+    <section class="panel output-panel" aria-labelledby="outputHeading">
+      <!-- Loading Overlay -->
+      <div id="loadingState" class="loading-state hidden">
+        <div class="spinner"></div>
+        <h3>Gemini Multimodal Triage in Progress...</h3>
+        <p>Extracting verified facts, classifying urgency, mapping official helplines, and generating bilingual action steps.</p>
+      </div>
+
+      <!-- Results Container -->
+      <div id="resultsContainer">
+        <!-- Top Triage Banner -->
+        <div class="triage-banner" id="triageBanner">
+          <div class="triage-top">
+            <div class="badges-row">
+              <span class="urgency-badge critical" id="urgencyBadge">CRITICAL · P1 IMMEDIATE</span>
+              <span class="category-badge" id="categoryBadge">🌊 Urban Flood &amp; Child Stranding</span>
+              <span class="mode-badge" id="resultModeBadge">Demo Simulation</span>
+            </div>
+            <span class="timestamp-text" id="analysisTimestamp">Ready</span>
+          </div>
+          <h2 id="outputHeading" class="situation-headline">
+            Flash Flood Stranding Near School — Immediate Evacuation &amp; Rescue Required
+          </h2>
+          <p class="situation-summary en-block" id="summaryEn">
+            Rising floodwater has blocked road access near the school with children stranded on-site. Immediate elevation to upper floors and coordinated rescue via Emergency Response (112) and Disaster Management (1077) are required.
+          </p>
+          <p class="situation-summary hi-block" id="summaryHi">
+            स्कूल के पास बाढ़ का पानी बढ़ने से सड़कें बंद हो गई हैं और बच्चे फंसे हुए हैं। बच्चों को तुरंत ऊपरी मंजिल पर ले जाएं और आपातकालीन नंबर 112 व जिला आपदा नियंत्रण (1077) से संपर्क करें।
+          </p>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="result-tabs" role="tablist">
+          <button type="button" class="tab-btn active" data-tab="triageTab" role="tab">1. Fact vs. Risk Audit</button>
+          <button type="button" class="tab-btn" data-tab="actionTab" role="tab">2. Action Planner</button>
+          <button type="button" class="tab-btn" data-tab="resourcesTab" role="tab">3. Verified Helplines</button>
+          <button type="button" class="tab-btn" data-tab="reportTab" role="tab">4. Shareable SITREP</button>
+        </div>
+
+        <!-- TAB 1: AI Analysis & Anti-Hallucination Fact vs Risk Audit -->
+        <div class="tab-content active" id="triageTab">
+          <div class="audit-grid">
+            <div class="audit-card confirmed">
+              <div class="audit-title">
+                <span>✅ Confirmed Facts (From User Input)</span>
+              </div>
+              <ul id="confirmedFactsList" class="clean-list"></ul>
+            </div>
+
+            <div class="audit-card inferred">
+              <div class="audit-title">
+                <span>⚠️ AI-Assessed Risks (Verify on Ground)</span>
+              </div>
+              <ul id="inferredRisksList" class="clean-list"></ul>
+            </div>
+          </div>
+
+          <div class="missing-info-card">
+            <h4>❓ Critical Details Needed to Improve Response</h4>
+            <ul id="missingInfoList" class="inline-bullets"></ul>
+          </div>
+        </div>
+
+        <!-- TAB 2: Interactive Step-by-Step Action Planner -->
+        <div class="tab-content" id="actionTab">
+          <div class="progress-header">
+            <span>Response Execution Checklist</span>
+            <span id="checklistProgressText">0 / 0 Completed</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="checklistProgressBar" style="width: 0%"></div>
+          </div>
+
+          <div id="actionStepsContainer" class="action-groups"></div>
+
+          <div class="dos-donts-grid">
+            <div class="do-box">
+              <h4>👍 Safety Do's</h4>
+              <ul id="safetyDosList" class="clean-list"></ul>
+            </div>
+            <div class="dont-box">
+              <h4>🛑 Critical Don'ts</h4>
+              <ul id="safetyDontsList" class="clean-list"></ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: Verified Official Resource Connection -->
+        <div class="tab-content" id="resourcesTab">
+          <div class="verification-disclaimer">
+            <strong>🛡️ Anti-Fabrication Safeguard:</strong> Only verified official Indian Government national/state emergency numbers are shown below. Local NGO or private shelter phone numbers are never invented by AI.
+          </div>
+
+          <div id="helplinesGrid" class="helplines-grid"></div>
+
+          <div class="nearby-lookup-box">
+            <h4>🗺️ Find Nearest Verified Facilities</h4>
+            <p class="muted">Opens verified Google Maps search using your entered area:</p>
+            <div class="map-links-row" id="mapLookupLinks"></div>
+          </div>
+        </div>
+
+        <!-- TAB 4: Smart Shareable Report (SITREP) -->
+        <div class="tab-content" id="reportTab">
+          <div class="report-toolbar">
+            <button type="button" id="copyEnReportBtn" class="btn-secondary btn-sm">📋 Copy English Report</button>
+            <button type="button" id="copyHiReportBtn" class="btn-secondary btn-sm">📋 Copy हिंदी Report</button>
+            <button type="button" id="whatsappShareBtn" class="btn-whatsapp btn-sm">💬 Share on WhatsApp</button>
+            <button type="button" id="downloadReportBtn" class="btn-secondary btn-sm">⬇️ Download .TXT</button>
+          </div>
+          <pre id="sitrepPreview" class="sitrep-box"></pre>
+        </div>
+
+        <!-- Gemini Responder Co-Pilot Follow-Up -->
+        <div class="copilot-box">
+          <div class="copilot-header">
+            <span>🤖 Gemini Responder Co-Pilot</span>
+            <small class="muted">Ask follow-up questions (e.g., first-aid instructions, RWA alert draft in Hindi)</small>
+          </div>
+          <div class="copilot-input-row">
+            <input
+              type="text"
+              id="followupInput"
+              placeholder="Ask Gemini: Draft a short Hindi WhatsApp alert for parents & local volunteers..."
+            />
+            <button type="button" id="followupBtn" class="btn-primary btn-sm">Ask</button>
+          </div>
+          <div id="followupResponse" class="copilot-reply hidden"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <div class="container footer-inner">
+      <span>Built for <strong>PromptWars x NEXORA</strong> · Powered by Google Gemini 2.5 Flash</span>
+      <span>Zero-Backend Frontend Prototype · Open Source</span>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
