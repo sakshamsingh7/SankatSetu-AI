@@ -3,7 +3,7 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
 
-const rootDir = path.join(__dirname, "..");
+const rootDir = __dirname;
 const html = fs.readFileSync(path.join(rootDir, "index.html"), "utf8");
 const js = fs.readFileSync(path.join(rootDir, "app.js"), "utf8");
 const css = fs.readFileSync(path.join(rootDir, "styles.css"), "utf8");

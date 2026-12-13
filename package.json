@@ -3,8 +3,7 @@
   "version": "1.0.0",
   "description": "Multimodal Crisis Triage, Action Planner & Verified Resource Bridge",
   "scripts": {
-    "test": "node --test tests/triage.test.js"
+    "test": "node --test tests.js"
   },
-  "keywords": ["gemini", "emergency-response", "triage", "multimodal"],
   "license": "MIT"
 }
